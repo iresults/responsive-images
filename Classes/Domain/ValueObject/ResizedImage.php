@@ -41,7 +41,7 @@ class ResizedImage
      */
     public function getImageIntrinsicWidth(): string
     {
-        return $this->gets->getProperty('width') . 'w';
+        return $this->file->getProperty('width') . 'w';
     }
 
     public function getImageFileWidth(): int
