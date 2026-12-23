@@ -13,7 +13,9 @@
             "email": "daniel@iresults.li"
         }
     ],
-    "require": {},
+    "require": {
+        "php": "^8.1"
+    },
     "extra": {
         "typo3/cms": {
             "extension-key": "responsive_images"
