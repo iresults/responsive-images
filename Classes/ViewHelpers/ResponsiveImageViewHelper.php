@@ -203,7 +203,7 @@ class ResponsiveImageViewHelper extends AbstractTagBasedViewHelper
         $sizes = $this->sizesParser->parseSizes($this->arguments['widths']);
         $pixelDensities = $this->parsePixelDensities($this->arguments['pixelDensities']);
         $fileExtension = $this->arguments['fileExtension'] ?? '';
-        $useAbsoluteUri = (bool)$this->arguments['absolute'];
+        $useAbsoluteUri = (bool) $this->arguments['absolute'];
         $specialFunction = $this->parseSpecialFunction();
         try {
             $cropInformation = $this->getCropInformation($image, $this->arguments);
@@ -228,8 +228,8 @@ class ResponsiveImageViewHelper extends AbstractTagBasedViewHelper
             // Remove the `title` attribute from <picture> and add it to <img>
             $pictureTag->removeAttribute('title');
             $title = $this->arguments['title']
-                ?? (string)($image->hasProperty('title') ? $image->getProperty('title') : '');
-            if ($title !== '') {
+                ?? (string) ($image->hasProperty('title') ? $image->getProperty('title') : '');
+            if ('' !== $title) {
                 $imageTag->addAttribute('title', $title);
             }
             $altAttribute = $this->arguments['alt']
@@ -275,7 +275,8 @@ class ResponsiveImageViewHelper extends AbstractTagBasedViewHelper
             $originalResource = $image->getOriginalResource();
             if (!($originalResource instanceof File || $originalResource instanceof FileReference)) {
                 throw new UnexpectedValueException(
-                    'No original resource could be resolved for supplied file ' . get_class($image), 1625838481
+                    'No original resource could be resolved for supplied file ' . get_class($image),
+                    1625838481
                 );
             }
 
@@ -286,10 +287,10 @@ class ResponsiveImageViewHelper extends AbstractTagBasedViewHelper
 
     private function validateFileExtensionArgument(): void
     {
-        if ((string)$this->arguments['fileExtension']
+        if ((string) $this->arguments['fileExtension']
             && !GeneralUtility::inList(
                 $GLOBALS['TYPO3_CONF_VARS']['GFX']['imagefile_ext'],
-                (string)$this->arguments['fileExtension']
+                (string) $this->arguments['fileExtension']
             )
         ) {
             throw new Exception(
@@ -303,10 +304,10 @@ class ResponsiveImageViewHelper extends AbstractTagBasedViewHelper
     private function getCropInformation(File|FileReference $image, array $arguments): CropInformation
     {
         $cropString = $arguments['crop'];
-        if ($cropString === null && $image->hasProperty('crop') && $image->getProperty('crop')) {
+        if (null === $cropString && $image->hasProperty('crop') && $image->getProperty('crop')) {
             $cropString = $image->getProperty('crop');
         }
-        $variantCollection = CropVariantCollection::create((string)$cropString);
+        $variantCollection = CropVariantCollection::create((string) $cropString);
         $variant = $arguments['cropVariant'] ?: 'default';
         $cropArea = $variantCollection->getCropArea($variant);
         $area = $cropArea->isEmpty() ? null : $cropArea->makeAbsoluteBasedOnFile($image);
@@ -315,7 +316,6 @@ class ResponsiveImageViewHelper extends AbstractTagBasedViewHelper
     }
 
     /**
-     * @param string $pixelDensities
      * @return float[]
      */
     private function parsePixelDensities(string $pixelDensities): array
@@ -324,25 +324,21 @@ class ResponsiveImageViewHelper extends AbstractTagBasedViewHelper
     }
 
     /**
-     * @param SizeDefinition[]     $sizes
-     * @param float[]              $pixelDensities
-     * @param File|FileReference   $image
-     * @param mixed                $crop
-     * @param mixed                $fileExtension
-     * @param mixed                $useAbsoluteUri
-     * @param TagBuilder           $imageTag
-     * @param SpecialFunction|null $specialFunction
-     * @return string
+     * @param SizeDefinition[] $sizes
+     * @param float[]          $pixelDensities
+     * @param mixed            $crop
+     * @param mixed            $fileExtension
+     * @param mixed            $useAbsoluteUri
      */
     private function renderSourceElements(
         array $sizes,
         array $pixelDensities,
         File|FileReference $image,
-        Area|null $crop,
-        string|null $fileExtension,
+        ?Area $crop,
+        ?string $fileExtension,
         bool $useAbsoluteUri,
         TagBuilder $imageTag,
-        ?SpecialFunction $specialFunction
+        ?SpecialFunction $specialFunction,
     ): string {
         $pictureTagContent = '';
         foreach ($sizes as $size) {
@@ -359,7 +355,7 @@ class ResponsiveImageViewHelper extends AbstractTagBasedViewHelper
                 );
 
                 $srcsetLine = $resizedImage->getPublicUrl($useAbsoluteUri);
-                if ((int)$resizedImage->pixelDensity !== 1) {
+                if (1 !== (int) $resizedImage->pixelDensity) {
                     $srcsetLine .= ' ' . $resizedImage->pixelDensity . 'x';
                 }
                 $srcsetOutput[] = $srcsetLine;
